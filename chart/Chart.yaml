@@ -6,7 +6,7 @@ description: >-
   with TensorFold's native Zig engine and Mia's AI Lab patch series.
 type: application
 version: 0.1.0
-appVersion: "exl3-tp2-7d71dcdf7f2f"
+appVersion: "exl3-tp2-8a98ae503d85"
 kubeVersion: ">=1.28.0-0"
 home: https://github.com/hcflabs/K8s-DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks
 sources:

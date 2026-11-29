@@ -95,6 +95,7 @@ app.kubernetes.io/component: {{ .component }}
 - {name: TENSORFOLD_THINKING, value: {{ include "dsv41.bool" $s.thinking | quote }}}
 - {name: TENSORFOLD_REASONING_EFFORT, value: {{ $s.reasoningEffort | default "" | quote }}}
 - {name: TENSORFOLD_THINKING_BUDGET, value: {{ include "dsv41.optional" $s.thinkingBudget | quote }}}
+- {name: TENSORFOLD_DROP_REASONING_HISTORY, value: {{ include "dsv41.bool" $s.dropReasoningHistory | quote }}}
 - {name: TENSORFOLD_TEMPERATURE, value: {{ $s.temperature | quote }}}
 - {name: TENSORFOLD_TOP_P, value: {{ $s.topP | quote }}}
 - {name: TENSORFOLD_TOP_K, value: {{ $s.topK | quote }}}

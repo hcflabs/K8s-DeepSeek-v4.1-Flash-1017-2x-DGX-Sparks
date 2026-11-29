@@ -10,7 +10,7 @@ image:
   # Built from zig/ by scripts/build-image.sh (or the image workflow): upstream
   # publishes none. The tag is scripts/image-tag.sh's (CI checks it matches).
   repository: ghcr.io/hcflabs/dsv41-flash-1017-tensorfold
-  tag: "exl3-tp2-7d71dcdf7f2f"
+  tag: "exl3-tp2-8a98ae503d85"
   digest: ""            # optional immutable pin, e.g. "sha256:..."
   pullPolicy: IfNotPresent
 imagePullSecrets: []
@@ -78,6 +78,9 @@ serving:
   thinking: true         # THINKING
   reasoningEffort: ""    # REASONING_EFFORT: low | medium | high | xhigh | "" (template default)
   thinkingBudget: ""     # THINKING_BUDGET: reasoning tokens before the engine closes the block
+  dropReasoningHistory: false  # DROP_REASONING_HISTORY: the chat template sees no assistant turn's
+                               # reasoning (--drop-reasoning-history, zig/patches/0057), for agent
+                               # clients that replay every turn's reasoning in a tool loop
   temperature: "1.0"     # TEMPERATURE / TOP_P / TOP_K: the family's measured sampling
   topP: "0.95"
   topK: 20
