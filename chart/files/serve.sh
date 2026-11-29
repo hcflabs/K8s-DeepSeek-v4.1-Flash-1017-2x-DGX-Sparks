@@ -37,6 +37,7 @@ MAX_TOKENS="${TENSORFOLD_MAX_TOKENS:-32768}"
 THINKING="${TENSORFOLD_THINKING:-1}"
 REASONING_EFFORT="${TENSORFOLD_REASONING_EFFORT:-}"
 THINKING_BUDGET="${TENSORFOLD_THINKING_BUDGET:-}"
+DROP_REASONING_HISTORY="${TENSORFOLD_DROP_REASONING_HISTORY:-0}"
 TEMPERATURE="${TENSORFOLD_TEMPERATURE:-1.0}"
 TOP_P="${TENSORFOLD_TOP_P:-0.95}"
 TOP_K="${TENSORFOLD_TOP_K:-20}"
@@ -82,6 +83,18 @@ compgen -G "${MDATA}/rank-cache/rank${RANK}of2-*.bin" >/dev/null || die "no weig
 log "mode: $([[ "${ABLIT}" == 1 ]] && echo "abliterated (Keys overlay @${ABLIT_REVISION:0:8})" || echo stock)"
 [[ -d "${KIT}/aot" ]] || die "no kit at ${KIT}"
 [[ -n "${RDMA_DEVICES}" || "${RDMA}" == 0 ]] || die "TENSORFOLD_RDMA_DEVICES is empty with RDMA on"
+[[ "${DROP_REASONING_HISTORY}" =~ ^[01]$ ]] || die "TENSORFOLD_DROP_REASONING_HISTORY is 0 or 1, not ${DROP_REASONING_HISTORY}"
+# A round's context bucket is the next power of two of its depth, capped at the pool (upstream start.sh, issues #65 and
+# #63). A pool off the 4,096 grid gives the capped bucket an indexer tile count the kit captured no _index_score variant
+# for: with graphs on, a prompt past the largest power of two below the pool fails with MissingTritonVariant, and later
+# requests with CudaFailed (901) until a restart.
+_cap="${POOL:-${CONTEXT}}"
+if [[ "${GRAPHS}" == 1 ]] && (( _cap % 4096 != 0 )); then
+  _p2=1024; while (( _p2 * 2 < _cap )); do _p2=$(( _p2 * 2 )); done
+  _what="serving.context=${CONTEXT}"; [[ -z "${POOL}" ]] || _what="serving.pool=${POOL}"
+  log "WARN: the pool (${_what}) is not a multiple of 4096: with graphs on a prompt past ${_p2} positions can fail with MissingTritonVariant and leave later requests failing with CudaFailed (901) until a restart (upstream issues #65, #63). Use a power of two (524288, 1048576) or a multiple of 4096"
+fi
+unset _cap _p2 _what
 
 # ── 2. the command ──
 if [[ "${RANK}" == 0 ]]; then
@@ -97,6 +110,8 @@ if [[ "${RANK}" == 0 ]]; then
   if [[ "${THINKING}" == 1 ]]; then CMD+=(--thinking); else CMD+=(--no-thinking); fi
   [[ -z "${REASONING_EFFORT}" ]] || CMD+=(--reasoning-effort "${REASONING_EFFORT}")
   [[ -z "${THINKING_BUDGET}" ]] || CMD+=(--thinking-budget "${THINKING_BUDGET}")
+  # zig/patches/0057: the chat template sees no assistant turn's reasoning_content
+  [[ "${DROP_REASONING_HISTORY}" != 1 ]] || CMD+=(--drop-reasoning-history)
   # drafts off on rank 0 as on rank 1 (a follower without the drafter refuses a drafted round)
   [[ "${DRAFTS}" == 1 ]] || CMD+=(--no-drafts)
   if [[ -n "${API_KEYS}" ]]; then

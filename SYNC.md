@@ -4,8 +4,8 @@ Derived from `MiaAI-Lab/DeepSeek-v4.1-Flash-1017-2x-DGX-Sparks` (git remote
 `upstream`, read-only). This repository started as a copy of it; the Docker
 launcher was replaced by a Helm chart.
 
-- **Pinned upstream ref:** `main` at `0e7d421` (2026-10-29; 33 engine patches,
-  `zig/patches/0001`-`0038`, and 2 inputs patches).
+- **Pinned upstream ref:** `main` at `c7f2b85` (2026-11-09; 53 engine patches,
+  `zig/patches/0001`-`0068`, and 2 inputs patches).
 - **Engine:** BertholomusAI's TensorFold fork, branch `deepseek-v41-zig`, at
   `TF_REF` `fbbc9713`; the inputs' tools from branch `deepseek-v41-zig-tp4` at
   `INPUTS_REF` `59402086`; Zig 0.17.0 on `nvcr.io/nvidia/pytorch:26.07-py3`.
@@ -68,7 +68,7 @@ Differences, on purpose:
 
 ```bash
 git fetch upstream
-git diff 0e7d421 upstream/main --stat -- zig scripts/config.sh start.sh scripts/prepare.sh model
+git diff c7f2b85 upstream/main --stat -- zig scripts/config.sh start.sh scripts/prepare.sh model
 ```
 
 - `zig/**`, `model/chat_template.jinja`: take them (`git checkout upstream/main --

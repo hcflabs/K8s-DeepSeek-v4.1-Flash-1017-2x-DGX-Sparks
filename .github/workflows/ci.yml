@@ -47,6 +47,8 @@ jobs:
             check "$r" TENSORFOLD_DRAFTS 0 --set serving.drafts=false
             check "$r" TF_FILL_X 7 --set engine.env.TF_FILL_X=7
           done
+          check leader TENSORFOLD_DROP_REASONING_HISTORY 0
+          check leader TENSORFOLD_DROP_REASONING_HISTORY 1 --set serving.dropReasoningHistory=true
           check leader TENSORFOLD_NODE_RANK 0
           check worker TENSORFOLD_NODE_RANK 1
           [[ -z "$(env_of worker TENSORFOLD_API_KEYS --set auth.apiKey=x)" ]] || { echo "the worker must not get the API keys"; exit 1; }

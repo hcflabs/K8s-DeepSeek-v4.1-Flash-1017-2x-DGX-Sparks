@@ -12,6 +12,7 @@ Defaults are upstream's unless noted.
 | `THINKING` | `serving.thinking` | true | `--thinking` / `--no-thinking` |
 | `REASONING_EFFORT` | `serving.reasoningEffort` | "" | `--reasoning-effort` |
 | `THINKING_BUDGET` | `serving.thinkingBudget` | "" | `--thinking-budget` |
+| `DROP_REASONING_HISTORY` | `serving.dropReasoningHistory` | false | rank 0 `--drop-reasoning-history` (`zig/patches/0057`) |
 | `TEMPERATURE`, `TOP_P`, `TOP_K` | `serving.temperature`, `.topP`, `.topK` | 1.0, 0.95, 20 | `--temperature`, `--top-p`, `--top-k` |
 | `DRAFTS` | `serving.drafts` | true | rank 0 `--no-drafts` when off; rank 1 `--drafts` |
 | `ROUND_ROWS` | `serving.roundRows` | "" | `TF_DS_ROUND_ROWS`; rank 1 `--round-rows` |
@@ -26,7 +27,7 @@ Defaults are upstream's unless noted.
 | `SIDE`, `PREFETCH`, `ENGRAM_AIO` | `engine.side`, `.prefetch`, `.engramAio` | true | rank 0 `TF_DS_HC_SIDE`, `TF_DS_L2_PREFETCH`, `TF_DS_ENGRAM_AIO`; rank 1 `--side`, `--prefetch`, `--aio` |
 | `REPLAY_FLOOR` | `engine.replayFloor` | true | `TF_DS_REPLAY_FLOOR` |
 | `RANK1_PROFILE` | `engine.rank1Profile` | 0 | rank 1 `--profile` |
-| `TENSORFOLD_*`, `TF_DS_*`, `TF_FILL_*` passthrough | `engine.env` (map) or `serving.extraEnv` (list) | — | both ranks |
+| `TENSORFOLD_*`, `TF_DS_*`, `TF_FILL_*`, `NCCL_*` passthrough | `engine.env` (map) or `serving.extraEnv` (list) | — | both ranks. Patch switches this way: `TENSORFOLD_TOOL_STREAM` (`live`/`hold`, 0065), `TF_DS_LOAD_PREFETCH=0` (0066 off), `TF_DS_RDMA_CPUS` (0068), `TF_DS_T25_DRAFT_CAL` (0050), `TF_DS_PROMPT_WINDOW_ROWS`/`_GEMM_ROWS` (0051); see `zig/patches/README.md`. `NCCL_IB_DISABLE=1` is upstream's fallback for issue #50 (`ibv_reg_mr_iova2 ... Cannot allocate memory`) |
 | `MASTER_ADDR` | `topology.fabric.masterAddr` | required | `TF_TP_MASTER`; rank 1's connect address |
 | `MASTER_PORT` | `topology.fabric.port` | 29620 | `TF_TP_PORT`; rank 1's port argument |
 | `TF_DS_CONNECT_S` | `topology.fabric.connectSeconds` | 1800 (upstream 300) | `TF_DS_CONNECT_S` |
